@@ -337,6 +337,7 @@ namespace umbriel {
           optionalEffectField("backdrop_effect", &W::backdropEffect),
           registry::table<W>("default_floating_size", self, floatingSize),
           registry::table<W>("default_floating_size_px", self, floatingSizePx),
+          real("aspect_ratio", 0.01, 100.0, &W::aspectRatio),
           registry::choice("vrr", &W::vrr, vrrModes()),
           registry::choice("hdr", &W::hdr, hdrModes()),
           registry::text("default_output", &W::defaultOutput),
