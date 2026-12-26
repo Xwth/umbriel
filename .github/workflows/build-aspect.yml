@@ -1,0 +1,55 @@
+name: Build aspect-ratio fork
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build release (Arch)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel clang dbus git jemalloc just meson mold ninja pkgconf \
+            cairo libpng lcms2 libdisplay-info libdrm libei libinput libxcb 'libxkbcommon>=1.10.0' mesa pango pixman \
+            nlohmann-json tomlplusplus wayland wayland-protocols wlroots0.20
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Prepare unprivileged build user
+        run: |
+          useradd --create-home ci
+          chown -R ci:ci "$GITHUB_WORKSPACE"
+
+      - name: Build release
+        run: |
+          runuser --user ci -- meson setup build-release --buildtype=release --prefix=/usr -Dtests=disabled -Db_lto=false
+          runuser --user ci -- meson compile -C build-release umbriel
+
+      - name: Smoke-check new config key
+        run: |
+          ./build-release/umbriel config schema --json | grep -q 'aspect_ratio'
+          printf '[[window_rule]]\nmatch.app_id = "^mpv$"\naspect_ratio = 1.7778\n' > /tmp/aspect-sample.toml
+          ./build-release/umbriel config validate -c /tmp/aspect-sample.toml
+
+      - name: Stage install tree
+        run: |
+          meson install -C build-release --destdir "$GITHUB_WORKSPACE/stage"
+          tar -czf umbriel-aspect-ratio.tar.gz -C stage usr
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: umbriel-aspect-ratio
+          path: umbriel-aspect-ratio.tar.gz
