@@ -586,6 +586,8 @@ namespace umbriel {
     std::optional<int> defaultFloatingHeightPx;
     std::optional<double> defaultFloatingWidth;
     std::optional<double> defaultFloatingHeight;
+    // Width/height ratio kept for floating sizes requested through the compositor; unset leaves size unconstrained.
+    std::optional<double> aspectRatio;
     std::optional<WindowPosition> defaultPosition;
     std::optional<int> defaultScrollingExtentPx;
     std::optional<double> defaultScrollingExtent;
@@ -698,6 +700,7 @@ namespace umbriel {
           && defaultFloatingHeightPx == other.defaultFloatingHeightPx
           && defaultFloatingWidth == other.defaultFloatingWidth
           && defaultFloatingHeight == other.defaultFloatingHeight
+          && aspectRatio == other.aspectRatio
           && defaultPosition == other.defaultPosition
           && defaultScrollingExtentPx == other.defaultScrollingExtentPx
           && defaultScrollingExtent == other.defaultScrollingExtent
@@ -778,6 +781,8 @@ namespace umbriel {
     std::optional<int> defaultFloatingHeightPx;
     std::optional<double> defaultFloatingWidth;
     std::optional<double> defaultFloatingHeight;
+    // Width/height ratio kept for floating sizes requested through the compositor; unset leaves size unconstrained.
+    std::optional<double> aspectRatio;
     std::optional<WindowPosition> defaultPosition;
     std::optional<int> defaultScrollingExtentPx;
     std::optional<double> defaultScrollingExtent;
