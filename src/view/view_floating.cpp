@@ -17,6 +17,7 @@ extern "C" {
 #include "view/view_internal.h"
 // clang-format off
 #include <algorithm>
+#include <cmath>
 #include <ranges>
 #include "wlr.h"
 // clang-format on
@@ -452,6 +453,26 @@ namespace umbriel {
   }
 
   void View::requestFloatingSize(int width, int height) {
+    if (const auto& ratio = m_rules.aspectRatio; !m_tiled && ratio && *ratio > 0.0 && width > 0 && height > 0) {
+      const auto [currentWidth, currentHeight] = floatingSize();
+      const double widthChange = currentWidth > 0 ? std::abs((double)width / currentWidth - 1.0) : 1.0;
+      const double heightChange = currentHeight > 0 ? std::abs((double)height / currentHeight - 1.0) : 1.0;
+      if (widthChange >= heightChange) {
+        height = std::max(1, (int)std::lround(width / *ratio));
+      } else {
+        width = std::max(1, (int)std::lround(height * *ratio));
+      }
+      const wlr_box usable = floatingUsableArea();
+      if (usable.width > 0 && usable.height > 0 && (width > usable.width || height > usable.height)) {
+        if ((double)usable.width / usable.height > *ratio) {
+          height = usable.height;
+          width = std::max(1, (int)std::lround(height * *ratio));
+        } else {
+          width = usable.width;
+          height = std::max(1, (int)std::lround(width / *ratio));
+        }
+      }
+    }
     if (m_floating.pendingSize() == std::optional{std::array{width, height}}) {
       return;
     }
