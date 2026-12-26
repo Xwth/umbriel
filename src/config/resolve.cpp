@@ -374,6 +374,9 @@ namespace umbriel {
         resolved.defaultFloatingHeightPx = rule.defaultFloatingHeightPx;
         resolved.defaultFloatingHeight = rule.defaultFloatingHeight;
       }
+      if (rule.aspectRatio) {
+        resolved.aspectRatio = rule.aspectRatio;
+      }
       if (rule.defaultPosition) {
         resolved.defaultPosition = rule.defaultPosition;
       }
